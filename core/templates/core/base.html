@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Social{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="navbar-inner">
+            <a href="{% url 'feed' %}" class="nav-brand" aria-label="Home">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Social</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'feed' %}" class="{% if request.resolver_match.url_name == 'feed' %}nav-link-active{% endif %}">Home</a>
+
+                {% if user.is_authenticated %}
+                    <span class="nav-user">
+                        <a href="{% url 'profile' user.username %}" class="{% if request.resolver_match.url_name == 'profile' and request.resolver_match.kwargs.username == user.username %}nav-link-active{% endif %}">
+                            {{ user.username }}
+                        </a>
+                    </span>
+                    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-secondary" style="border:none;background:transparent;color:var(--text);padding:6px 10px;font-size:0.85rem;font-weight:500;">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'signup' %}" class="btn btn-sm btn-primary" style="padding:6px 14px;">Sign Up</a>
+                {% endif %}
+
+                <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container" id="messages-container" role="alert">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" data-message-id="{{ forloop.counter }}">
+            <span>{{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Dismiss message">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script src="{% static 'js/theme.js' %}"></script>
+</body>
+</html>
